@@ -5,7 +5,7 @@
 
 ## Requirements
 
-- **.NET 10 SDK** (10.0.100 or newer; built and tested with 10.0.401). `global.json` pins the 10.0 feature band.
+- **.NET 10 SDK** (10.0.100 or newer; built and tested with 10.0.401). `global.json` requires at least SDK 10.0.100 and also accepts newer SDKs.
 - SQL Server Express **LocalDB** (`(localdb)\mssqllocaldb`) for the web application. Tests need no SQL Server.
 
 ## Local database setup
@@ -23,7 +23,8 @@ To use another SQL Server instance, override the connection string without editi
 $env:ConnectionStrings__DefaultConnection = "Server=.;Database=ChatRoom;Trusted_Connection=True;TrustServerCertificate=True"
 ```
 
-If a `ChatRoom` database was created earlier by the .NET 6 version, drop it first so it is recreated with the current Identity schema.
+The entity model and the user secrets id are unchanged, so an existing `ChatRoom` database created by the .NET 6 version
+keeps working (`EnsureCreated` does not touch an existing database). If you get schema errors, drop it and it will be recreated.
 
 ## Build, test and run
 
@@ -74,15 +75,17 @@ The app listens on `https://localhost:13369` and `http://localhost:13370`. Demo 
 - `TestDb` no longer blocks on `UserManager.CreateAsync(...).Wait()`; it uses a GUID database name; `UnitTestsBase` disposes the context.
 
 ### Tests
-46 NUnit tests.
+59 NUnit tests.
 
-**Service tests** (`*ServiceTests.cs`, 23 tests) – over the InMemory database (`UnitTestsBase` + `TestDb`) covering room details, creation, editing, deletion,
+**Service tests** (`*ServiceTests.cs`, 25 tests) – over the InMemory database (`UnitTestsBase` + `TestDb`) covering room details, creation, editing, deletion,
 a user's rooms, message creation, add/remove candidate lists, successful add/remove, duplicate adds, invalid room/user and
 non-owner attempts. Persisted changes are verified through a fresh `DbContext`.
 
 **Controller tests** (`Controllers/*ControllerTests.cs`, 23 tests) – the controllers are tested in isolation from the database
 with hand-written stubs of the service interfaces (`Stubs/`), as in the course demo. They check authorization (owner/member),
 404/401 handling, validation, and how membership results are mapped to redirects and error messages.
+
+**Validation boundary tests** (`ModelValidationTests.cs`, 11 tests) – room name and message length limits (null, empty, min−1, min, max, max+1).
 
 ### Commit history
 The work is split into commits that follow the course steps: upgrade and build → test infrastructure → service layer and
