@@ -1,7 +1,7 @@
 # ChatRoom Legacy Code Exam – Solution
 
-**Student:** _<Име и фамилия>_  
-**Class:** _<Клас>_
+**Student:** Stefan Apostolov  
+**Class:** 12v
 
 ## Requirements
 
