@@ -53,6 +53,17 @@ namespace ChatRoom.Tests
         }
 
         [Test]
+        public async Task Test_GetChatDetails_EmptyRoomHasNoMessagesAndOnlyOwner()
+        {
+            int roomId = await this.chatService.SaveChatRoomAsync("Empty room", this.testDb.UserMaria.Id);
+
+            ChatRoomViewModel details = await this.chatService.GetChatDetailsAsync(roomId, this.testDb.UserMaria.Id);
+
+            Assert.That(details.Messages, Is.Empty);
+            Assert.That(details.Members, Is.EqualTo(new[] { this.testDb.UserMaria.UserName }));
+        }
+
+        [Test]
         public async Task Test_GetChatDetails_ReturnsNullForMissingRoom()
         {
             ChatRoomViewModel details = await this.chatService.GetChatDetailsAsync(999, this.testDb.GuestUser.Id);

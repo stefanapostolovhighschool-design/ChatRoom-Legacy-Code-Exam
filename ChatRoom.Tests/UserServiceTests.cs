@@ -45,6 +45,20 @@ namespace ChatRoom.Tests
         }
 
         [Test]
+        public async Task Test_CandidateLists_ForRoomWithOnlyOwner()
+        {
+            var chatService = new ChatService(this.dbContext);
+            int roomId = await chatService.SaveChatRoomAsync("Solo", this.testDb.UserMaria.Id);
+
+            UserFormModel toAdd = await this.userService.GetUsersToAddAsync(roomId);
+            UserFormModel toRemove = await this.userService.GetUsersToRemoveAsync(roomId);
+
+            Assert.That(toAdd.Users.Select(u => u.Id),
+                Is.EquivalentTo(new[] { this.testDb.GuestUser.Id, this.testDb.GuestUserTwo.Id }));
+            Assert.That(toRemove.Users, Is.Empty);
+        }
+
+        [Test]
         public async Task Test_GetUsersToAdd_MissingRoomReturnsNull()
         {
             Assert.That(await this.userService.GetUsersToAddAsync(999), Is.Null);
