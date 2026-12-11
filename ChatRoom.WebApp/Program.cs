@@ -1,5 +1,8 @@
 ﻿using ChatRoom.Data;
+using ChatRoom.Services;
+using ChatRoom.Services.Contracts;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -25,7 +28,13 @@ builder.Services
 
 // Add services to the container
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
+
+builder.Services.AddScoped<IChatService, ChatService>();
+builder.Services.AddScoped<IHomeService, HomeService>();
+builder.Services.AddScoped<IMessageService, MessageService>();
+builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddHttpClient();
 
 var app = builder.Build();
